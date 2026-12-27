@@ -1,0 +1,41 @@
+pipeline {
+    agent { 
+        label 'agent-linux'
+    }
+    
+    tools {
+        maven 'Maven-3'
+    }
+    
+    stages {
+        stage('check environment') {
+            steps {
+                sh '''
+                hostname
+                java --version
+                mvn --version
+                '''
+            }
+        }
+        stage('Git Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/devopswithbhavna/mavenapp.git'
+            }
+        }
+        stage('Maven Compile') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+        stage('Testing') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+    }
+}
